@@ -1,0 +1,55 @@
+[
+  {
+    "problem_name": "旅行商问题 (TSP)",
+    "problem_type": "路径优化, 组合优化, 图论, 单车辆",
+    "description": "给定一系列城市和每对城市之间的距离，求解访问每一座城市一次并回到起始城市的最短回路。",
+    "math_formula_objective": "Minimize Σ(d_ij * x_ij)，其中 d_ij 是城市 i 到 j 的距离，x_ij 为 1 表示路径包含该边，否则为 0。",
+    "constraints": [
+      "每个城市必须被访问且仅被访问一次。",
+      "必须形成一个单一的闭合回路（消除子回路）。",
+      "起点和终点必须是同一个城市。"
+    ],
+    "ortools_implementation_guide": {
+      "manager": "使用 pywrapcp.RoutingIndexManager 管理节点索引。",
+      "routing": "使用 pywrapcp.RoutingModel 定义问题。",
+      "callback": "必须注册距离回调函数 (RegisterTransitCallback)，将索引对 (from, to) 映射为距离值。",
+      "arc_cost": "设置弧成本 (SetArcCostEvaluatorOfAllVehicles) 为距离回调的句柄。",
+      "search_strategy": "推荐使用 PATH_CHEAPEST_ARC 作为初始解策略，GUIDED_LOCAL_SEARCH 作为局部搜索策略以跳出局部最优。"
+    },
+    "coding_hint": "【关键避坑指南】\n1. 数据预处理：OR-Tools 需要距离矩阵。必须先编写函数计算坐标点之间的欧几里得距离或曼哈顿距离，生成二维列表。\n2. 索引转换：OR-Tools 内部索引与原始列表索引不同。打印路径时，务必使用 manager.IndexToNode(index) 还原原始城市 ID。\n3. 距离矩阵：确保距离矩阵是对称的（如果是标准 TSP），且对角线为 0。\n4. 子回路消除：RoutingModel 默认处理子回路，无需手动编写 MTZ 约束。\n5. 数据类型：距离矩阵中的数值必须是整数，如果是浮点数请乘以 10 后取整。"
+  },
+  {
+    "problem_name": "带容量限制的车辆路径问题 (CVRP)",
+    "problem_type": "路径优化, 组合优化, 多车辆, 容量约束",
+    "description": "车队从仓库出发，为多个客户送货。每辆车有容量限制，每个客户有需求量。求总距离最短的路径集合。",
+    "math_formula_objective": "Minimize ΣΣ(d_ij * x_ijk)，其中 k 表示车辆。",
+    "constraints": [
+      "每个客户仅被访问一次。",
+      "每辆车从仓库出发并返回仓库。",
+      "每辆车服务的客户总需求量不能超过车辆容量。",
+      "消除子回路。"
+    ],
+    "ortools_implementation_guide": {
+      "dimension": "必须添加容量维度 (AddDimensionWithVehicleCapacity)。",
+      "callback": "需要注册需求量回调函数 (RegisterUnaryTransitCallback)。",
+      "vehicle_capacities": "在 AddDimension 时传入每辆车的容量列表。"
+    },
+    "coding_hint": "【关键避坑指南】\n1. 维度管理：CVRP 的核心是 Dimension（维度）。必须正确设置容量维度的上限和回调函数。\n2. 需求量：仓库（Depot）的需求量通常为 0。\n3. 数据对齐：确保需求列表的长度与城市数量一致。\n4. 车辆数量：RoutingIndexManager 的第三个参数是车辆数量。"
+  },
+  {
+    "problem_name": "背包问题 (Knapsack)",
+    "problem_type": "资源分配, 组合优化, 整数规划",
+    "description": "给定一组物品，每个物品有重量和价值，在不超过背包最大承重的前提下，选择物品使总价值最大。",
+    "math_formula_objective": "Maximize Σ(v_i * x_i)，其中 v_i 是价值，x_i 为 1 表示选择该物品。",
+    "constraints": [
+      "Σ(w_i * x_i) <= W_max，其中 w_i 是重量，W_max 是背包最大承重。",
+      "x_i ∈ {0, 1}"
+    ],
+    "ortools_implementation_guide": {
+      "solver_type": "使用 pywrapknapsack_solver.KnapsackSolver。",
+      "init": "使用 KNAPSACK_MULTIDIMENSION_BRANCH_AND_BOUND_SOLVER 初始化。",
+      "solve": "调用 Init 和 Solve 方法。"
+    },
+    "coding_hint": "【关键避坑指南】\n1. 求解器选择：OR-Tools 有专门的 KnapsackSolver，比用 CP-SAT 更快。\n2. 数据格式：Init 方法需要传入价值列表、重量列表（二维数组）和容量列表。\n3. 结果提取：使用 solver.BestSolutionContains(index) 来判断物品是否被选中。"
+  }
+]
