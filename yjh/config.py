@@ -1,0 +1,10 @@
+DASHSCOPE_API_KEY = "sk-ws-H.ERPDPDX.j4D2.MEUCIGyzvdjRz5Cy4hGA5LWaZPeTEWaQTSwALVoOBPTgttfmAiEA2Moxpx6n2aBnA7nX1TaSw54lVwGyjDQA68GdbosdCNs"
+
+COLLECTION_NAME = "combinatorial_optimization"
+
+EMBEDDING_MODEL = "text-embedding-v2"
+
+CHUNK_SIZE = 512
+CHUNK_OVERLAP = 50
+
+DEFAULT_TOP_K = 5
